@@ -1,0 +1,273 @@
+{
+  "version": "1.0",
+  "title": "AutoML Platform 使用教學",
+  "description": "本教學將引導你完成從資料上傳到模型匯出的完整 ML 工作流程，無需撰寫任何程式碼。",
+  "sections": [
+    {
+      "id": "overview",
+      "title": "平台概覽",
+      "icon": "layout-dashboard",
+      "summary": "了解 AutoML Platform 的核心功能與完整工作流程。",
+      "steps": [
+        {
+          "order": 1,
+          "title": "什麼是 AutoML Platform？",
+          "content": "AutoML Platform 是一個全功能的機器學習平台，讓你無需撰寫程式碼，即可完成資料準備、特徵工程、模型訓練與匯出的完整 ML 流程。平台支援分類（Classification）與迴歸（Regression）兩種任務類型，並提供 22 個以上的預建模型供選擇。",
+          "tips": []
+        },
+        {
+          "order": 2,
+          "title": "完整工作流程",
+          "content": "建議依照以下步驟使用平台：\n\n1. **上傳資料集** — 上傳 CSV 檔案，平台自動解析欄位型別\n2. **設定特徵工程** — 選擇資料前處理與轉換方法\n3. **選擇模型** — 從預建模型或自訂模型中選擇\n4. **訓練模型** — 配置超參數並啟動訓練\n5. **比較結果** — 對比多次訓練的指標與圖表\n6. **匯出模型** — 下載 Joblib 或 ONNX 格式的模型",
+          "tips": [
+            "特徵工程（步驟 2）與模型選擇（步驟 3）可以同時進行，互不依賴。",
+            "同一個資料集可以進行多次訓練，使用比較功能找出最佳組合。"
+          ]
+        },
+        {
+          "order": 3,
+          "title": "側邊欄導覽說明",
+          "content": "左側側邊欄提供所有功能的快速導覽：\n\n- **Dashboard** — 平台概覽與近期訓練摘要\n- **資料集** — 上傳、管理、瀏覽資料\n- **特徵工程** — 建立資料前處理流水線\n- **模型庫** — 瀏覽預建模型與上傳自訂模型\n- **模型訓練** — 啟動並監控訓練任務\n- **模型匯出** — 下載訓練完成的模型\n- **使用教學** — 本頁面",
+          "tips": [
+            "點擊側邊欄底部的箭頭按鈕可以收合側邊欄，獲得更寬的工作區域。",
+            "右上角的按鈕可以切換深色 / 淺色主題。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "datasets",
+      "title": "資料集管理",
+      "icon": "database",
+      "summary": "上傳 CSV 檔案，管理欄位資訊，並對資料進行增刪操作。",
+      "steps": [
+        {
+          "order": 1,
+          "title": "上傳資料集",
+          "content": "前往「資料集」頁面，點擊「新增資料集」按鈕，或直接將 CSV 檔案拖曳到上傳區域。上傳時需填寫：\n\n- **名稱** — 資料集的識別名稱\n- **描述**（選填）— 資料集的背景說明\n\n上傳完成後，平台會自動推斷每個欄位的資料型別（數值、類別、日期、文字、ID）。",
+          "tips": [
+            "目前僅支援 CSV 格式，建議確保第一行為欄位標題（header row）。",
+            "大型 CSV 檔案（超過 100MB）可能需要較長的處理時間。",
+            "平台內部以 Parquet 格式儲存資料，讀取效能更佳。"
+          ]
+        },
+        {
+          "order": 2,
+          "title": "瀏覽與編輯欄位資訊",
+          "content": "點擊資料集卡片進入詳細頁面，可以看到兩個分頁：\n\n**資料預覽** — 以表格顯示前 N 筆資料，支援欄位排序與搜尋。\n\n**欄位資訊** — 列出所有欄位的統計資訊（型別、缺失值數量、唯一值數量），可編輯每個欄位的別名（alias）和描述，方便後續特徵工程時識別。",
+          "tips": [
+            "為欄位設定別名有助於在特徵工程與訓練設定中快速辨識欄位用途。",
+            "欄位的「推斷角色」（numeric/categorical/datetime 等）會影響特徵工程的可用選項。"
+          ]
+        },
+        {
+          "order": 3,
+          "title": "新增與刪除資料列",
+          "content": "在資料集詳細頁面中：\n\n- **刪除資料列** — 在資料預覽表格中勾選目標列，點擊「刪除選取列」即可移除。\n- **追加資料（Append）** — 點擊「追加資料」按鈕，上傳另一個 CSV 檔案，其欄位需與現有資料集一致，新資料會附加到現有資料的末尾。",
+          "tips": [
+            "刪除操作不可恢復，請謹慎操作。",
+            "追加資料時若欄位不匹配，系統會回傳錯誤，不會修改現有資料。"
+          ]
+        },
+        {
+          "order": 4,
+          "title": "查看欄位統計",
+          "content": "在欄位資訊分頁中，點擊任一欄位可展開詳細統計資訊：\n\n- 數值欄位：平均值、標準差、最小值、最大值、中位數\n- 類別欄位：最常見的前 N 個值及其出現次數\n- 缺失值（null）的數量與比例",
+          "tips": [
+            "高缺失值比例的欄位在特徵工程時應考慮使用 Imputation 填補策略。",
+            "高唯一值比例的類別欄位（如 ID 欄）建議在特徵工程中使用 Drop Column 移除。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "title": "特徵工程",
+      "icon": "wrench",
+      "summary": "建立資料前處理流水線，對各欄位套用轉換方法以提升模型效能。",
+      "steps": [
+        {
+          "order": 1,
+          "title": "什麼是特徵工程？",
+          "content": "特徵工程是將原始資料轉換成更適合機器學習模型的形式。例如：\n\n- 對數值欄位做標準化，避免數值尺度差異影響模型\n- 對類別欄位做編碼，轉換成模型能理解的數值\n- 填補缺失值，避免訓練時出錯\n\n平台使用 scikit-learn 的 ColumnTransformer，讓你對不同欄位套用不同的轉換方法。",
+          "tips": [
+            "特徵工程流水線（Pipeline）會在訓練時自動應用於訓練集，並在預測時應用於測試集，確保資料處理一致。"
+          ]
+        },
+        {
+          "order": 2,
+          "title": "建立特徵工程流水線",
+          "content": "前往「特徵工程」頁面，點擊「新增流水線」。輸入名稱與說明後，進入流水線編輯器：\n\n1. 左側欄列出所有可用欄位（來自資料集）\n2. 從欄位清單中選擇目標欄位\n3. 在右側為該欄位選擇轉換方法（Transform）\n4. 設定轉換的參數（例如標準化的 with_mean、with_std）\n5. 可以對同一欄位堆疊多個轉換步驟",
+          "tips": [
+            "目標欄位（target column）不需要加入特徵工程流水線，訓練時會自動排除。",
+            "建議為每種實驗策略建立獨立的流水線，方便比較不同前處理方式的效果。"
+          ]
+        },
+        {
+          "order": 3,
+          "title": "可用的轉換方法（17 種）",
+          "content": "**數值欄位：**\n- Standard Scaler — 標準化（均值 0，標準差 1）\n- Min-Max Scaler — 縮放到指定範圍（預設 0～1）\n- Max Abs Scaler — 按最大絕對值縮放\n- Robust Scaler — 使用中位數與四分位距，對離群值較穩健\n- Log Transform — 對數轉換（適用正值欄位）\n- Power Transform — Yeo-Johnson 或 Box-Cox 轉換\n- Quantile Transform — 分位數轉換（輸出均勻或常態分布）\n- Binarizer — 依閾值二值化\n- Binning — 數值分箱（等寬或等頻）\n- Polynomial Features — 多項式特徵\n\n**類別欄位：**\n- One-Hot Encoding — 獨熱編碼\n- Label Encoding — 標籤編碼（適用有序類別）\n- Target Encoding — 目標均值編碼\n\n**通用：**\n- Simple Imputation — 填補缺失值（均值/中位數/最常見值）\n- KNN Imputation — K 近鄰填補\n- Drop Column — 移除欄位\n- Passthrough — 原樣保留",
+          "tips": [
+            "對於分類任務，類別欄位通常需要 One-Hot Encoding 或 Label Encoding。",
+            "有缺失值的欄位務必加入 Imputation，否則 scikit-learn 訓練時會報錯。"
+          ]
+        },
+        {
+          "order": 4,
+          "title": "預覽轉換結果",
+          "content": "在流水線編輯器中設定好轉換步驟後，點擊「預覽」按鈕，系統會對資料集的前幾筆樣本套用轉換，並以表格形式顯示轉換前後的對比，方便確認設定是否正確。",
+          "tips": [
+            "若預覽出現錯誤（例如 Log Transform 套用在含有負值的欄位），請調整參數或改用其他轉換方法。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "title": "模型庫",
+      "icon": "brain-circuit",
+      "summary": "瀏覽 22 個預建機器學習模型，或上傳符合 sklearn 介面的自訂模型。",
+      "steps": [
+        {
+          "order": 1,
+          "title": "瀏覽預建模型",
+          "content": "前往「模型庫」頁面，可看到所有可用的模型，並透過分頁過濾：\n\n**分類模型（10 個）：**\nLogistic Regression、Decision Tree、Random Forest、Gradient Boosting、XGBoost、LightGBM、SVM、KNN、Naive Bayes、Extra Trees\n\n**迴歸模型（12 個）：**\nLinear Regression、Ridge、Lasso、ElasticNet、Decision Tree、Random Forest、Gradient Boosting、XGBoost、LightGBM、SVR、KNN、Extra Trees\n\n點擊任一模型可查看詳細說明與超參數列表。",
+          "tips": [
+            "不確定從何選起？Random Forest 與 Gradient Boosting 通常是效能最穩定的基準線。",
+            "XGBoost 和 LightGBM 在表格型資料上通常有最佳表現，但訓練時間較長。",
+            "Logistic Regression / Linear Regression 適合作為快速基準（baseline）。"
+          ]
+        },
+        {
+          "order": 2,
+          "title": "上傳自訂模型",
+          "content": "若內建模型無法滿足需求，可以上傳自訂的 Python 模型：\n\n1. 撰寫一個符合 scikit-learn estimator 介面的 Python 類別\n2. 必須實作 `fit(X, y)` 與 `predict(X)` 方法\n3. 分類模型建議額外實作 `predict_proba(X)` 以支援 ROC AUC 指標\n4. 在「模型庫」頁面點擊「上傳自訂模型」，選擇 `.py` 檔案並填寫超參數 schema\n\n平台使用 AST 靜態分析驗證程式碼結構（不執行程式碼），確認後才會儲存。",
+          "tips": [
+            "自訂模型的超參數 schema 使用 JSON 格式定義，決定訓練設定頁面的表單外觀。",
+            "自訂模型會在訓練時動態載入，請確保 `.py` 檔案沒有依賴未安裝的套件。"
+          ]
+        },
+        {
+          "order": 3,
+          "title": "超參數 Schema 格式",
+          "content": "自訂模型的超參數 schema 是一個 JSON 物件，每個 key 為超參數名稱，value 包含：\n\n```json\n{\n  \"n_estimators\": {\n    \"type\": \"int\",\n    \"default\": 100,\n    \"min\": 10,\n    \"max\": 1000,\n    \"ui\": \"slider\",\n    \"description\": \"決策樹的數量\"\n  },\n  \"criterion\": {\n    \"type\": \"str\",\n    \"default\": \"gini\",\n    \"options\": [\"gini\", \"entropy\"],\n    \"ui\": \"select\",\n    \"description\": \"節點分割標準\"\n  }\n}\n```\n\n`ui` 欄位支援：`slider`（數值滑桿）、`select`（下拉選單）、`switch`（布林開關）、`number`（數字輸入框）。",
+          "tips": [
+            "參照預建模型的 schema 格式（可從模型詳情頁面查看）作為自訂 schema 的範本。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "training",
+      "title": "模型訓練",
+      "icon": "flask-conical",
+      "summary": "配置並執行模型訓練，查看完整的評估指標與視覺化結果。",
+      "steps": [
+        {
+          "order": 1,
+          "title": "啟動訓練流程（4 步驟）",
+          "content": "前往「模型訓練」頁面，點擊「新增訓練」，進入 4 步驟的訓練配置精靈：\n\n**步驟 1 — 基本設定：**\n選擇資料集、目標欄位（要預測的欄位）。平台會根據目標欄位自動推斷任務類型（分類 / 迴歸）。\n\n**步驟 2 — 特徵與模型：**\n選擇特徵工程流水線（可選，若無則直接使用原始特徵），並選擇要訓練的模型。\n\n**步驟 3 — 超參數：**\n依照選定模型的 schema 調整超參數。每個參數都有預設值可直接使用。\n\n**步驟 4 — 驗證策略：**\n選擇資料分割方式後，點擊「開始訓練」。",
+          "tips": [
+            "若不確定超參數的設定，使用預設值作為起點，再根據訓練結果逐步調整。",
+            "目標欄位不會被加入特徵工程流水線，系統會自動排除。"
+          ]
+        },
+        {
+          "order": 2,
+          "title": "驗證策略",
+          "content": "平台提供三種資料分割方式：\n\n- **Holdout（留出法）** — 將資料按比例分成訓練集與測試集（預設 80/20），速度最快，適合大型資料集。\n- **K-Fold 交叉驗證** — 將資料分成 K 份，輪流以一份為測試集，其餘為訓練集，最終取 K 次指標的平均，結果更穩定。\n- **Stratified K-Fold** — 與 K-Fold 相同，但確保每折中各類別比例一致，**分類任務推薦使用**。",
+          "tips": [
+            "資料量少（< 1000 筆）時，建議使用 K-Fold 或 Stratified K-Fold 以獲得更可靠的評估。",
+            "K 值建議設為 5 或 10，K 越大結果越穩定但訓練時間越長。"
+          ]
+        },
+        {
+          "order": 3,
+          "title": "查看訓練結果",
+          "content": "訓練完成後，點擊訓練記錄進入詳細頁面，可查看：\n\n**分類任務指標：**\nAccuracy（準確率）、Precision（精確率）、Recall（召回率）、F1 Score、ROC AUC、Log Loss\n\n**迴歸任務指標：**\nMSE（均方誤差）、RMSE（均方根誤差）、MAE（平均絕對誤差）、R²（決定係數）\n\n**視覺化圖表：**\n- Confusion Matrix（混淆矩陣）— 分類任務\n- ROC Curve（ROC 曲線）— 分類任務\n- Learning Curves（學習曲線）— 訓練 vs 驗證分數\n- Feature Importance（特徵重要性）— 前 20 個最重要特徵\n- Residual Plot（殘差圖）— 迴歸任務",
+          "tips": [
+            "學習曲線可以診斷過擬合（overfitting）或欠擬合（underfitting）問題。",
+            "特徵重要性圖表可以幫助識別哪些欄位對預測最有幫助，並據此調整特徵工程。"
+          ]
+        },
+        {
+          "order": 4,
+          "title": "比較多次訓練結果",
+          "content": "在「模型訓練」頁面，勾選多個訓練記錄（最多 5 個），點擊「比較」按鈕，進入比較頁面：\n\n- **指標對比表** — 並排顯示各項指標，最佳值以綠色標示\n- **ROC 曲線疊加** — 在同一圖表中顯示多條 ROC 曲線\n- **分組長條圖** — 各指標的視覺化對比",
+          "tips": [
+            "建議在比較時保持其他條件相同（例如相同資料集），只改變一個變數（模型或超參數），以評估該變數的影響。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "title": "模型匯出",
+      "icon": "package",
+      "summary": "將訓練完成的模型以不同格式匯出，便於部署與分享。",
+      "steps": [
+        {
+          "order": 1,
+          "title": "匯出格式說明",
+          "content": "平台支援三種匯出方式：\n\n**Joblib（.joblib）**\n完整的 scikit-learn Pipeline 序列化檔案，包含特徵工程流水線與模型。在 Python 環境中使用最為方便，直接 `joblib.load()` 即可使用。\n\n**ONNX（.onnx）**\n開放式神經網路交換格式，可在非 Python 環境（如 .NET、Java、C++）中部署，適合生產環境使用。\n\n**Model Card（.md）**\n自動生成的 Markdown 文件，包含模型資訊、訓練設定、評估指標，方便記錄與分享。",
+          "tips": [
+            "若只在 Python 環境使用，Joblib 是最直接的選擇。",
+            "若需要跨語言部署或在行動端使用，選擇 ONNX 格式。",
+            "並非所有模型都支援 ONNX 轉換，頁面上會顯示相容性說明。"
+          ]
+        },
+        {
+          "order": 2,
+          "title": "下載與使用模型",
+          "content": "前往「模型匯出」頁面，選擇要匯出的訓練記錄，點擊對應格式的下載按鈕。\n\n**Joblib 使用範例：**\n```python\nimport joblib\nimport pandas as pd\n\n# 載入完整 Pipeline（特徵工程 + 模型）\npipeline = joblib.load('model.joblib')\n\n# 直接傳入原始資料進行預測\nnew_data = pd.DataFrame({...})\npredictions = pipeline.predict(new_data)\n```\n\n**ONNX 使用範例：**\n```python\nimport onnxruntime as rt\nimport numpy as np\n\nsess = rt.InferenceSession('model.onnx')\ninput_name = sess.get_inputs()[0].name\npredictions = sess.run(None, {input_name: new_data})\n```",
+          "tips": [
+            "使用 Joblib 載入的 Pipeline，輸入資料的欄位名稱必須與訓練時一致。",
+            "Model Card 可以提交給團隊或儲存在版本控制系統中，作為模型的說明文件。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tips",
+      "title": "最佳實踐",
+      "icon": "lightbulb",
+      "summary": "使用 AutoML Platform 時的常見建議與注意事項。",
+      "steps": [
+        {
+          "order": 1,
+          "title": "資料準備建議",
+          "content": "良好的資料品質是模型效能的基礎：\n\n- **確認目標欄位** — 選擇清楚定義且無資料洩漏（data leakage）風險的目標欄位\n- **處理缺失值** — 了解缺失的原因，選擇適當的填補策略\n- **移除無用欄位** — ID 欄、時間戳記等不具預測意義的欄位應使用 Drop Column 移除\n- **平衡類別分布** — 分類任務中若類別嚴重不平衡，需特別注意 Recall 和 F1 指標",
+          "tips": [
+            "資料品質比模型選擇更重要，80% 的 ML 工作時間應該花在資料準備上。"
+          ]
+        },
+        {
+          "order": 2,
+          "title": "特徵工程建議",
+          "content": "- **數值欄位** — 幾乎所有模型都受益於標準化，尤其是 SVM 和 KNN\n- **類別欄位** — 低基數（< 10 個唯一值）使用 One-Hot Encoding；高基數使用 Label Encoding 或 Target Encoding\n- **缺失值** — 數值欄位常用均值/中位數填補；類別欄位常用最常見值填補\n- **樹狀模型** — Random Forest、XGBoost、LightGBM 等樹狀模型對特徵縮放不敏感，可以省略 Scaler",
+          "tips": [
+            "樹狀模型（Random Forest、XGBoost、LightGBM）不需要特徵縮放，但仍需要處理缺失值與類別欄位編碼。",
+            "建立多個不同特徵工程策略的流水線，透過比較訓練結果找出最佳組合。"
+          ]
+        },
+        {
+          "order": 3,
+          "title": "模型選擇建議",
+          "content": "**從基準線開始：**\n先用 Logistic Regression（分類）或 Linear Regression（迴歸）建立基準線，了解問題的基本難度。\n\n**提升效能：**\n若基準線效果不佳，嘗試 Random Forest 或 Gradient Boosting，通常能顯著提升。\n\n**精細調整：**\n若需要更高效能，嘗試 XGBoost 或 LightGBM，並透過超參數調整進一步優化。\n\n**注意過擬合：**\n若訓練指標遠高於驗證指標，表示模型過擬合，可以嘗試降低模型複雜度（如減少 max_depth、增加 min_samples_leaf）。",
+          "tips": [
+            "沒有萬能的最佳模型，建議對同一個問題嘗試 3-5 個不同模型並加以比較。",
+            "資料量少時，簡單模型（Logistic Regression、Decision Tree）往往優於複雜模型。"
+          ]
+        },
+        {
+          "order": 4,
+          "title": "常見問題排解",
+          "content": "**訓練失敗：**\n- 檢查目標欄位是否有缺失值\n- 確認特徵工程流水線有處理所有欄位的缺失值\n- 類別欄位必須先進行編碼才能用於訓練\n\n**指標異常（準確率 100%）：**\n- 可能存在資料洩漏：目標欄位與某個特徵完全相關\n- 使用 Feature Importance 圖表找出可疑的高重要性特徵\n\n**ONNX 匯出失敗：**\n- 部分 Pipeline 配置（如 Target Encoding）不支援 ONNX 轉換\n- 改用 Joblib 格式或簡化特徵工程流水線後重試",
+          "tips": [
+            "遇到問題時，優先查看 Feature Importance 圖表，通常能快速定位資料問題。"
+          ]
+        }
+      ]
+    }
+  ]
+}

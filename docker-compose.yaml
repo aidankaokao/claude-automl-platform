@@ -1,0 +1,61 @@
+services:
+  backend:
+    image: automl-platform/backend:latest
+    container_name: automl-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - automl-storage:/app/storage
+    environment:
+      - STORAGE_DIR=/app/storage
+      - CORS_ORIGINS=["http://localhost","http://localhost:80"]
+    labels:
+      app: automl-platform
+      component: backend
+      description: "AutoML Platform - FastAPI Backend"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        tag: "automl-backend"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    image: automl-platform/frontend:latest
+    container_name: automl-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    labels:
+      app: automl-platform
+      component: frontend
+      description: "AutoML Platform - Nginx + React Frontend"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        tag: "automl-frontend"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  automl-storage:
+    name: automl-storage
+    labels:
+      app: automl-platform
+      description: "Persistent storage for datasets, models, exports, and SQLite DB"

@@ -1,0 +1,27 @@
+FROM python:3.12-slim
+
+LABEL maintainer="automl-platform"
+LABEL description="AutoML Platform - Backend API"
+
+WORKDIR /app
+
+# Install system dependencies for LightGBM / XGBoost
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libgomp1 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY backend/app ./app
+
+# Storage volume mount point
+RUN mkdir -p /app/storage
+VOLUME /app/storage
+
+ENV STORAGE_DIR=/app/storage
+ENV CORS_ORIGINS='["http://localhost","http://localhost:80","http://localhost:5173"]'
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
